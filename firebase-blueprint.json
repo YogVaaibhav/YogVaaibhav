@@ -1,0 +1,418 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered YogVaaibhav customer profile with birth details, resolved coordinates, historical timezone, language preference, and privacy consent.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the customer."
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Customer full name used for Numerology Name Number and reports."
+        },
+        "email": {
+          "type": "string",
+          "description": "Customer verified email from Google Sign-In."
+        },
+        "mobileNumber": {
+          "type": "string",
+          "description": "Customer mobile number (+91 format)."
+        },
+        "mobileVerified": {
+          "type": "boolean",
+          "description": "Whether the customer completed mobile verification confirmation."
+        },
+        "languageCode": {
+          "type": "string",
+          "enum": ["en", "hi", "gu", "mr"],
+          "description": "Preferred app language (English, Hindi, Gujarati, Marathi)."
+        },
+        "birthDate": {
+          "type": "string",
+          "description": "Date of birth in YYYY-MM-DD format."
+        },
+        "birthTime": {
+          "type": "string",
+          "description": "Exact birth time in HH:mm 24-hour format."
+        },
+        "birthCity": {
+          "type": "string",
+          "description": "Birth city name."
+        },
+        "birthLatitude": {
+          "type": "number",
+          "description": "Resolved geographic latitude of birth city."
+        },
+        "birthLongitude": {
+          "type": "number",
+          "description": "Resolved geographic longitude of birth city."
+        },
+        "birthTimezoneId": {
+          "type": "string",
+          "description": "IANA timezone identifier for birth city."
+        },
+        "birthUtcOffsetMinutes": {
+          "type": "integer",
+          "description": "Historical UTC offset in minutes for the exact birth date and timezone."
+        },
+        "privacyConsentAccepted": {
+          "type": "boolean",
+          "description": "Explicit customer privacy and guidance methodology consent."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on each write."
+        }
+      },
+      "required": [
+        "userId",
+        "fullName",
+        "email",
+        "mobileNumber",
+        "mobileVerified",
+        "languageCode",
+        "birthDate",
+        "birthTime",
+        "birthCity",
+        "birthLatitude",
+        "birthLongitude",
+        "birthTimezoneId",
+        "birthUtcOffsetMinutes",
+        "privacyConsentAccepted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedReport": {
+      "title": "SavedReport",
+      "description": "Automatically generated personalized Vedic Astrology, Numerology, DNA Vastu, and Career report snapshot.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "birthDate": { "type": "string" },
+        "birthTime": { "type": "string" },
+        "birthCity": { "type": "string" },
+        "lagnaSign": { "type": "string" },
+        "rashiSign": { "type": "string" },
+        "nakshatra": { "type": "string" },
+        "birthNumber": { "type": "integer" },
+        "destinyNumber": { "type": "integer" },
+        "nameNumber": { "type": "integer" },
+        "careerPrimaryPath": {
+          "type": "string",
+          "enum": ["JOB", "BUSINESS", "SELF_EMPLOYMENT"]
+        },
+        "dnaVastuArchetype": { "type": "string" },
+        "summaryNote": { "type": "string" },
+        "recommendedProductCodes": { "type": "array" },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "fullName",
+        "birthDate",
+        "birthTime",
+        "birthCity",
+        "lagnaSign",
+        "rashiSign",
+        "nakshatra",
+        "birthNumber",
+        "destinyNumber",
+        "nameNumber",
+        "careerPrimaryPath",
+        "dnaVastuArchetype",
+        "summaryNote",
+        "recommendedProductCodes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProductOrder": {
+      "title": "ProductOrder",
+      "description": "Customer product purchase order and GST invoice record in INR.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "invoiceNumber": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerMobile": { "type": "string" },
+        "shippingAddress": { "type": "string" },
+        "itemsSummary": { "type": "string" },
+        "itemCount": { "type": "integer" },
+        "subtotalInr": { "type": "integer" },
+        "gstInr": { "type": "integer" },
+        "totalInr": { "type": "integer" },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["UPI", "CARD", "NETBANKING"]
+        },
+        "paymentReference": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["CONFIRMED", "PROCESSING", "DISPATCHED", "DELIVERED", "CANCELLED"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "invoiceNumber",
+        "customerName",
+        "customerMobile",
+        "shippingAddress",
+        "itemsSummary",
+        "itemCount",
+        "subtotalInr",
+        "gstInr",
+        "totalInr",
+        "paymentMethod",
+        "paymentReference",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ServiceBooking": {
+      "title": "ServiceBooking",
+      "description": "Professional consultancy service appointment booking and confirmation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "bookingCode": { "type": "string" },
+        "serviceCode": { "type": "string" },
+        "serviceTitle": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerMobile": { "type": "string" },
+        "appointmentDate": { "type": "string" },
+        "appointmentSlot": { "type": "string" },
+        "consultationNotes": { "type": "string" },
+        "amountInr": { "type": "integer" },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["UPI", "CARD", "NETBANKING"]
+        },
+        "paymentReference": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["CONFIRMED", "RESCHEDULED", "COMPLETED", "CANCELLED"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "bookingCode",
+        "serviceCode",
+        "serviceTitle",
+        "customerName",
+        "customerMobile",
+        "appointmentDate",
+        "appointmentSlot",
+        "consultationNotes",
+        "amountInr",
+        "paymentMethod",
+        "paymentReference",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Customer support inquiry submitted from My Profile and Customer Support.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["OPEN", "RESOLVED"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "CatalogProduct": {
+      "title": "CatalogProduct",
+      "description": "Admin-configurable YogVaaibhav Vastu & spiritual remedy product.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "name": { "type": "string" },
+        "priceInr": { "type": "integer" },
+        "description": { "type": "string" },
+        "intendedPurpose": { "type": "string" },
+        "usageInstructions": { "type": "string" },
+        "recommendationCategory": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "code",
+        "name",
+        "priceInr",
+        "description",
+        "intendedPurpose",
+        "usageInstructions",
+        "recommendationCategory",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CatalogService": {
+      "title": "CatalogService",
+      "description": "Admin-configurable professional consultancy service.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "title": { "type": "string" },
+        "priceInr": { "type": "integer" },
+        "durationMinutes": { "type": "integer" },
+        "description": { "type": "string" },
+        "deliverables": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "code",
+        "title",
+        "priceInr",
+        "durationMinutes",
+        "description",
+        "deliverables",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GuidanceConfig": {
+      "title": "GuidanceConfig",
+      "description": "Admin-configurable astrology, numerology, DNA Vastu rule settings and broadcast notification.",
+      "type": "object",
+      "properties": {
+        "ayanamsaSystem": {
+          "type": "string",
+          "enum": ["LAHIRI", "KP", "RAMAN"]
+        },
+        "numerologySystem": {
+          "type": "string",
+          "enum": ["CHALDEAN", "PYTHAGOREAN"]
+        },
+        "dnaVastuStrictMode": { "type": "boolean" },
+        "announcementBanner": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ayanamsaSystem",
+        "numerologySystem",
+        "dnaVastuStrictMode",
+        "announcementBanner",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profile and birth metadata isolated to owner and admin."
+    },
+    "/users/{userId}/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/SavedReport" },
+      "description": "User-scoped automatically generated report history."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/ProductOrder" },
+      "description": "User-scoped product orders and GST invoices."
+    },
+    "/users/{userId}/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/ServiceBooking" },
+      "description": "User-scoped consultancy appointments."
+    },
+    "/users/{userId}/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "User-scoped support inquiries."
+    },
+    "/catalog_products/{productId}": {
+      "schema": { "$ref": "#/entities/CatalogProduct" },
+      "description": "Published Vastu products managed by admins."
+    },
+    "/catalog_services/{serviceId}": {
+      "schema": { "$ref": "#/entities/CatalogService" },
+      "description": "Published consultancy services managed by admins."
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/GuidanceConfig" },
+      "description": "Admin-managed calculation rules and announcement banner."
+    }
+  }
+}

@@ -1,0 +1,396 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'info.yogvaibhav@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- ENTITY VALIDATION BLUEPRINTS ---
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'fullName', 'email', 'mobileNumber', 'mobileVerified',
+          'languageCode', 'birthDate', 'birthTime', 'birthCity',
+          'birthLatitude', 'birthLongitude', 'birthTimezoneId',
+          'birthUtcOffsetMinutes', 'privacyConsentAccepted', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'fullName', 'email', 'mobileNumber', 'mobileVerified',
+          'languageCode', 'birthDate', 'birthTime', 'birthCity',
+          'birthLatitude', 'birthLongitude', 'birthTimezoneId',
+          'birthUtcOffsetMinutes', 'privacyConsentAccepted', 'createdAt', 'updatedAt'
+        ]) &&
+        data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100 &&
+        data.email is string && data.email.size() <= 160 &&
+        data.mobileNumber is string && data.mobileNumber.size() <= 20 &&
+        data.mobileVerified is bool &&
+        data.languageCode in ['en', 'hi', 'gu', 'mr'] &&
+        data.birthDate is string && data.birthDate.size() <= 20 &&
+        data.birthTime is string && data.birthTime.size() <= 10 &&
+        data.birthCity is string && data.birthCity.size() <= 120 &&
+        data.birthLatitude is number && data.birthLatitude >= -90 && data.birthLatitude <= 90 &&
+        data.birthLongitude is number && data.birthLongitude >= -180 && data.birthLongitude <= 180 &&
+        data.birthTimezoneId is string && data.birthTimezoneId.size() >= 1 && data.birthTimezoneId.size() <= 64 &&
+        data.birthUtcOffsetMinutes is int && data.birthUtcOffsetMinutes >= -720 && data.birthUtcOffsetMinutes <= 840 &&
+        data.privacyConsentAccepted is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSavedReport(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'fullName', 'birthDate', 'birthTime', 'birthCity',
+          'lagnaSign', 'rashiSign', 'nakshatra', 'birthNumber', 'destinyNumber',
+          'nameNumber', 'careerPrimaryPath', 'dnaVastuArchetype', 'summaryNote',
+          'recommendedProductCodes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'fullName', 'birthDate', 'birthTime', 'birthCity',
+          'lagnaSign', 'rashiSign', 'nakshatra', 'birthNumber', 'destinyNumber',
+          'nameNumber', 'careerPrimaryPath', 'dnaVastuArchetype', 'summaryNote',
+          'recommendedProductCodes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100 &&
+        data.birthDate is string && data.birthDate.size() >= 1 && data.birthDate.size() <= 20 &&
+        data.birthTime is string && data.birthTime.size() >= 1 && data.birthTime.size() <= 10 &&
+        data.birthCity is string && data.birthCity.size() >= 1 && data.birthCity.size() <= 120 &&
+        data.lagnaSign is string && data.lagnaSign.size() >= 1 && data.lagnaSign.size() <= 60 &&
+        data.rashiSign is string && data.rashiSign.size() >= 1 && data.rashiSign.size() <= 60 &&
+        data.nakshatra is string && data.nakshatra.size() >= 1 && data.nakshatra.size() <= 60 &&
+        data.birthNumber is int && data.birthNumber >= 1 && data.birthNumber <= 9 &&
+        data.destinyNumber is int && data.destinyNumber >= 1 && data.destinyNumber <= 9 &&
+        data.nameNumber is int && data.nameNumber >= 1 && data.nameNumber <= 9 &&
+        data.careerPrimaryPath in ['JOB', 'BUSINESS', 'SELF_EMPLOYMENT'] &&
+        data.dnaVastuArchetype is string && data.dnaVastuArchetype.size() >= 1 && data.dnaVastuArchetype.size() <= 120 &&
+        data.summaryNote is string && data.summaryNote.size() >= 1 && data.summaryNote.size() <= 600 &&
+        data.recommendedProductCodes is list && data.recommendedProductCodes.size() <= 10 &&
+        (data.recommendedProductCodes.size() == 0 || data.recommendedProductCodes[0] is string) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidProductOrder(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'invoiceNumber', 'customerName', 'customerMobile',
+          'shippingAddress', 'itemsSummary', 'itemCount', 'subtotalInr',
+          'gstInr', 'totalInr', 'paymentMethod', 'paymentReference',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'invoiceNumber', 'customerName', 'customerMobile',
+          'shippingAddress', 'itemsSummary', 'itemCount', 'subtotalInr',
+          'gstInr', 'totalInr', 'paymentMethod', 'paymentReference',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+        data.invoiceNumber is string && data.invoiceNumber.size() >= 4 && data.invoiceNumber.size() <= 40 &&
+        data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100 &&
+        data.customerMobile is string && data.customerMobile.size() <= 20 &&
+        data.shippingAddress is string && data.shippingAddress.size() >= 4 && data.shippingAddress.size() <= 300 &&
+        data.itemsSummary is string && data.itemsSummary.size() >= 1 && data.itemsSummary.size() <= 500 &&
+        data.itemCount is int && data.itemCount >= 1 && data.itemCount <= 100 &&
+        data.subtotalInr is int && data.subtotalInr >= 0 && data.subtotalInr <= 10000000 &&
+        data.gstInr is int && data.gstInr >= 0 && data.gstInr <= 5000000 &&
+        data.totalInr is int && data.totalInr >= 0 && data.totalInr <= 15000000 &&
+        data.paymentMethod in ['UPI', 'CARD', 'NETBANKING'] &&
+        data.paymentReference is string && data.paymentReference.size() >= 4 && data.paymentReference.size() <= 80 &&
+        data.status in ['CONFIRMED', 'PROCESSING', 'DISPATCHED', 'DELIVERED', 'CANCELLED'] &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidServiceBooking(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'bookingCode', 'serviceCode', 'serviceTitle',
+          'customerName', 'customerMobile', 'appointmentDate', 'appointmentSlot',
+          'consultationNotes', 'amountInr', 'paymentMethod', 'paymentReference',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'bookingCode', 'serviceCode', 'serviceTitle',
+          'customerName', 'customerMobile', 'appointmentDate', 'appointmentSlot',
+          'consultationNotes', 'amountInr', 'paymentMethod', 'paymentReference',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+        data.bookingCode is string && data.bookingCode.size() >= 4 && data.bookingCode.size() <= 40 &&
+        data.serviceCode is string && data.serviceCode.size() >= 2 && data.serviceCode.size() <= 60 &&
+        data.serviceTitle is string && data.serviceTitle.size() >= 2 && data.serviceTitle.size() <= 140 &&
+        data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100 &&
+        data.customerMobile is string && data.customerMobile.size() <= 20 &&
+        data.appointmentDate is string && data.appointmentDate.size() >= 4 && data.appointmentDate.size() <= 30 &&
+        data.appointmentSlot is string && data.appointmentSlot.size() >= 3 && data.appointmentSlot.size() <= 40 &&
+        data.consultationNotes is string && data.consultationNotes.size() <= 500 &&
+        data.amountInr is int && data.amountInr >= 0 && data.amountInr <= 5000000 &&
+        data.paymentMethod in ['UPI', 'CARD', 'NETBANKING'] &&
+        data.paymentReference is string && data.paymentReference.size() >= 4 && data.paymentReference.size() <= 80 &&
+        data.status in ['CONFIRMED', 'RESCHEDULED', 'COMPLETED', 'CANCELLED'] &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSupportTicket(data, userId) {
+      return data.keys().hasAll(['userId', 'subject', 'message', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'subject', 'message', 'status', 'createdAt', 'updatedAt']) &&
+        data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+        data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 120 &&
+        data.message is string && data.message.size() >= 4 && data.message.size() <= 1000 &&
+        data.status in ['OPEN', 'RESOLVED'] &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCatalogProduct(data) {
+      return data.keys().hasAll([
+          'code', 'name', 'priceInr', 'description', 'intendedPurpose',
+          'usageInstructions', 'recommendationCategory', 'active', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'code', 'name', 'priceInr', 'description', 'intendedPurpose',
+          'usageInstructions', 'recommendationCategory', 'active', 'createdAt', 'updatedAt'
+        ]) &&
+        data.code is string && data.code.size() >= 2 && data.code.size() <= 60 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        data.priceInr is int && data.priceInr >= 1 && data.priceInr <= 1000000 &&
+        data.description is string && data.description.size() >= 4 && data.description.size() <= 600 &&
+        data.intendedPurpose is string && data.intendedPurpose.size() >= 4 && data.intendedPurpose.size() <= 400 &&
+        data.usageInstructions is string && data.usageInstructions.size() >= 4 && data.usageInstructions.size() <= 500 &&
+        data.recommendationCategory is string && data.recommendationCategory.size() >= 2 && data.recommendationCategory.size() <= 80 &&
+        data.active is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCatalogService(data) {
+      return data.keys().hasAll([
+          'code', 'title', 'priceInr', 'durationMinutes', 'description',
+          'deliverables', 'active', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'code', 'title', 'priceInr', 'durationMinutes', 'description',
+          'deliverables', 'active', 'createdAt', 'updatedAt'
+        ]) &&
+        data.code is string && data.code.size() >= 2 && data.code.size() <= 60 &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+        data.priceInr is int && data.priceInr >= 1 && data.priceInr <= 1000000 &&
+        data.durationMinutes is int && data.durationMinutes >= 15 && data.durationMinutes <= 480 &&
+        data.description is string && data.description.size() >= 4 && data.description.size() <= 600 &&
+        data.deliverables is string && data.deliverables.size() >= 4 && data.deliverables.size() <= 500 &&
+        data.active is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidGuidanceConfig(data) {
+      return data.keys().hasAll([
+          'ayanamsaSystem', 'numerologySystem', 'dnaVastuStrictMode',
+          'announcementBanner', 'updatedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ayanamsaSystem', 'numerologySystem', 'dnaVastuStrictMode',
+          'announcementBanner', 'updatedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ayanamsaSystem in ['LAHIRI', 'KP', 'RAMAN'] &&
+        data.numerologySystem in ['CHALDEAN', 'PYTHAGOREAN'] &&
+        data.dnaVastuStrictMode is bool &&
+        data.announcementBanner is string && data.announcementBanner.size() <= 300 &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 160 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    // --- ADMIN REGISTRY (Read-only for admins; never self-writable by clients) ---
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && request.auth.uid == adminUid;
+      allow list, create, update, delete: if false;
+    }
+
+    // --- CUSTOMER PROFILES & SUBCOLLECTIONS ---
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        isOwner(userId);
+
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt && (
+          isAdmin() ||
+          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly([
+            'fullName', 'mobileNumber', 'mobileVerified', 'languageCode',
+            'birthDate', 'birthTime', 'birthCity', 'birthLatitude',
+            'birthLongitude', 'birthTimezoneId', 'birthUtcOffsetMinutes',
+            'privacyConsentAccepted', 'updatedAt'
+          ]))
+        );
+
+      allow delete: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+
+      // Saved Automatic Reports
+      match /reports/{reportId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(reportId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (isOwner(userId) || isAdmin());
+
+        allow create: if isSignedIn() &&
+          isValidId(userId) && isValidId(reportId) &&
+          isValidSavedReport(incoming(), userId) &&
+          isOwner(userId);
+
+        allow update: if isSignedIn() &&
+          isValidId(userId) && isValidId(reportId) &&
+          isValidSavedReport(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt && (
+            isAdmin() ||
+            (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['summaryNote', 'updatedAt']))
+          );
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(reportId) && (isOwner(userId) || isAdmin());
+      }
+
+      // Product Orders & Invoices
+      match /orders/{orderId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(orderId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (isOwner(userId) || isAdmin());
+
+        allow create: if isSignedIn() &&
+          isValidId(userId) && isValidId(orderId) &&
+          isValidProductOrder(incoming(), userId) &&
+          incoming().status == 'CONFIRMED' &&
+          isOwner(userId);
+
+        allow update: if isSignedIn() &&
+          isValidId(userId) && isValidId(orderId) &&
+          isValidProductOrder(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt && (
+            isAdmin() ||
+            (isOwner(userId) &&
+              !(existing().status in ['DELIVERED', 'CANCELLED']) &&
+              incoming().status == 'CANCELLED' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+          );
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(orderId) && (isOwner(userId) || isAdmin());
+      }
+
+      // Consultancy Service Bookings
+      match /bookings/{bookingId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(bookingId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (isOwner(userId) || isAdmin());
+
+        allow create: if isSignedIn() &&
+          isValidId(userId) && isValidId(bookingId) &&
+          isValidServiceBooking(incoming(), userId) &&
+          incoming().status == 'CONFIRMED' &&
+          isOwner(userId);
+
+        allow update: if isSignedIn() &&
+          isValidId(userId) && isValidId(bookingId) &&
+          isValidServiceBooking(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt && (
+            isAdmin() ||
+            (isOwner(userId) &&
+              !(existing().status in ['COMPLETED', 'CANCELLED']) &&
+              incoming().status in ['RESCHEDULED', 'CANCELLED'] &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['appointmentDate', 'appointmentSlot', 'status', 'updatedAt']))
+          );
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(bookingId) && (isOwner(userId) || isAdmin());
+      }
+
+      // Customer Support Inquiries
+      match /support_tickets/{ticketId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(ticketId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (isOwner(userId) || isAdmin());
+
+        allow create: if isSignedIn() &&
+          isValidId(userId) && isValidId(ticketId) &&
+          isValidSupportTicket(incoming(), userId) &&
+          incoming().status == 'OPEN' &&
+          isOwner(userId);
+
+        allow update: if isSignedIn() &&
+          isValidId(userId) && isValidId(ticketId) &&
+          isValidSupportTicket(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          isAdmin();
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(ticketId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // --- ADMIN-CONFIGURABLE CATALOG & RULES ---
+    match /catalog_products/{productId} {
+      allow get: if isSignedIn() && isValidId(productId) && (existing().active == true || isAdmin());
+      allow list: if isSignedIn() && (resource.data.active == true || isAdmin());
+
+      allow create: if isSignedIn() && isValidId(productId) && isValidCatalogProduct(incoming()) && isAdmin();
+      allow update: if isSignedIn() && isValidId(productId) && isValidCatalogProduct(incoming()) &&
+        incoming().createdAt == existing().createdAt && isAdmin();
+      allow delete: if isSignedIn() && isValidId(productId) && isAdmin();
+    }
+
+    match /catalog_services/{serviceId} {
+      allow get: if isSignedIn() && isValidId(serviceId) && (existing().active == true || isAdmin());
+      allow list: if isSignedIn() && (resource.data.active == true || isAdmin());
+
+      allow create: if isSignedIn() && isValidId(serviceId) && isValidCatalogService(incoming()) && isAdmin();
+      allow update: if isSignedIn() && isValidId(serviceId) && isValidCatalogService(incoming()) &&
+        incoming().createdAt == existing().createdAt && isAdmin();
+      allow delete: if isSignedIn() && isValidId(serviceId) && isAdmin();
+    }
+
+    match /app_config/{configId} {
+      allow get: if isSignedIn() && isValidId(configId) && (configId == 'guidance_rules' || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && isValidId(configId) && isValidGuidanceConfig(incoming()) && isAdmin();
+      allow update: if isSignedIn() && isValidId(configId) && isValidGuidanceConfig(incoming()) &&
+        incoming().createdAt == existing().createdAt && isAdmin();
+      allow delete: if false;
+    }
+  }
+}
