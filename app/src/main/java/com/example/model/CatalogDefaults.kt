@@ -109,7 +109,7 @@ object CatalogDefaults {
     @DrawableRes
     fun productDrawableFor(code: String): Int = when (code.uppercase()) {
         "JAPON" -> R.drawable.img_prod_japon_1797099309137
-        "VAASTU_MINI_GANESHA" -> R.drawable.img_prod_ganesha_1797099310531
+        "VAASTU_MINI_GANESHA" -> R.drawable.img_prod_vaastu_mini_ganesha
         "SOMON" -> R.drawable.img_prod_somon_1797099311484
         "FAMA_PASSPORT_GOLD" -> R.drawable.img_prod_fama_gold_1797099311662
         "AGNION_1X" -> R.drawable.img_prod_agnion_1797099328327
